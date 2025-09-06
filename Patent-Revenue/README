@@ -1,0 +1,198 @@
+# BioPatent Intellectual Property Tokenization Platform
+
+A comprehensive smart contract platform built on Stacks blockchain for tokenizing biotechnology intellectual property assets, enabling fractional ownership, licensing, and revenue distribution of biotech patents.
+
+##  Overview
+
+The BioPatent platform allows patent holders to tokenize their biotechnology intellectual property, creating fungible tokens that represent fractional ownership in patents. This enables new forms of IP monetization, collaborative research funding, and revenue sharing in the biotech industry.
+
+##  Key Features
+### Patent Management
+- **Patent Registration**: Register biotech patents with metadata including title, description, patent number, and category
+- **Tokenization**: Convert patent ownership into fungible tokens (BPAT)
+- **Fractional Ownership**: Enable multiple stakeholders to own portions of a patent
+- **Patent Lifecycle**: Track registration, expiration, and active status
+
+### Token System (SIP-010 Compliant)
+- **Token Symbol**: BPAT (BioPatent Token)
+- **Decimals**: 6
+- **Fungible**: Fully transferable and divisible tokens
+- **Minting**: Controlled token creation tied to patent shares
+
+### Licensing Engine
+- **License Creation**: Patent holders can create licensing agreements
+- **Flexible Terms**: Set custom fees, royalty rates, and duration
+- **Automated Management**: Smart contract enforcement of license terms
+- **Revenue Tracking**: Automatic revenue pool management
+
+### Revenue Distribution
+- **Proportional Dividends**: Revenue distributed based on token ownership
+- **Revenue Pools**: Separate tracking for each patent's earnings
+- **Transparent Payouts**: Immutable record of all distributions
+
+### Access Control
+- **Admin Functions**: Contract administration and emergency controls
+- **Authorized Minters**: Controlled token minting with quotas
+- **Ownership Verification**: Secure patent ownership validation
+- **Pause Mechanism**: Emergency contract suspension capability
+
+##  Contract Architecture
+### Core Components
+
+#### State Variables
+- `admin`: Contract administrator
+- `paused`: Emergency pause state
+- `total-supply`: Total tokens in circulation
+- `next-patent-id`: Patent ID counter
+- `next-license-id`: License ID counter
+
+#### Data Maps
+- `patents`: Patent metadata and ownership
+- `ownership`: Token holder ownership records
+- `licenses`: Licensing agreements
+- `revenue-pools`: Patent revenue tracking
+- `authorized-minters`: Minting permissions
+
+### Constants
+- `MAX-ROYALTY`: 10,000 basis points (100%)
+- `MIN-DURATION`: 144,000 blocks (~1 year)
+- `MAX-DURATION`: 5,256,000 blocks (~36.5 years)
+- `PLATFORM-FEE`: 250 basis points (2.5%)
+- `MAX-FEE`: 1,000,000,000 STX maximum license fee
+
+##  Getting Started
+### Prerequisites
+- Stacks blockchain development environment
+- Clarinet CLI tool
+- STX tokens for deployment and transactions
+
+### Deployment
+1. Clone the repository
+2. Deploy using Clarinet:
+```bash
+clarinet deploy --network testnet
+```
+
+### Initial Setup
+1. Set up authorized minters:
+```clarity
+(contract-call? .biopatent-platform authorize-minter 'SP1... u1000000)
+```
+
+2. Register your first patent:
+```clarity
+(contract-call? .biopatent-platform register-patent 
+  u"Revolutionary Gene Therapy"
+  u"A breakthrough gene therapy for treating rare diseases"
+  "US12345678"
+  u5400000  ;; expiration block
+  u500      ;; 5% royalty
+  "gene-therapy")
+```
+
+##  Usage Examples
+### Registering a Patent
+```clarity
+(contract-call? .biopatent-platform register-patent
+  u"CRISPR Enhancement Technology"
+  u"Advanced CRISPR editing with improved precision and reduced off-target effects"
+  "US87654321"
+  u5000000    ;; ~34 years from now
+  u750        ;; 7.5% royalty rate
+  "crispr")
+```
+
+### Minting Patent Tokens
+```clarity
+(contract-call? .biopatent-platform mint-tokens
+  u1                    ;; patent ID
+  u100000              ;; 100,000 tokens
+  'SP2J6ZY48GV1EZ5V2V5RB9MP66SW86PYKKNRV9EJ7)  ;; recipient
+```
+
+### Creating a License
+```clarity
+(contract-call? .biopatent-platform create-license
+  u1              ;; patent ID
+  'SP2...         ;; licensee
+  u50000          ;; license fee (STX)
+  u250            ;; 2.5% royalty
+  u525600)        ;; ~3.65 years duration
+```
+
+### Distributing Revenue
+```clarity
+(contract-call? .biopatent-platform distribute-revenue
+  u1              ;; patent ID
+  'SP2...         ;; beneficiary
+  u10000)         ;; amount in microSTX
+```
+
+##  Query Functions
+### Get Patent Information
+```clarity
+(contract-call? .biopatent-platform get-patent-details u1)
+```
+
+### Check Token Balance
+```clarity
+(contract-call? .biopatent-platform get-balance 'SP2...)
+```
+
+### View Ownership Details
+```clarity
+(contract-call? .biopatent-platform get-ownership-details 'SP2... u1)
+```
+
+### Check Revenue Pool
+```clarity
+(contract-call? .biopatent-platform get-revenue-pool u1)
+```
+
+##  Security Features
+### Input Validation
+- Comprehensive parameter validation
+- Overflow protection
+- Principal address verification
+- Amount and duration bounds checking
+
+### Access Control
+- Admin-only functions for critical operations
+- Patent owner verification
+- Authorized minter system with quotas
+- Pause mechanism for emergencies
+
+### Error Handling
+- Detailed error codes for all failure scenarios
+- Safe arithmetic operations
+- Proper resource management
+
+##  Governance
+### Admin Functions
+- `set-admin`: Transfer admin privileges
+- `pause-contract` / `unpause-contract`: Emergency controls
+- `authorize-minter` / `revoke-minter`: Minting permission management
+
+### Patent Owner Rights
+- Register new patents
+- Mint tokens for owned patents
+- Create licensing agreements
+- Distribute revenue to token holders
+- Deactivate patents
+
+##  Error Codes
+
+| Code | Constant | Description |
+|------|----------|-------------|
+| 100 | ERR-UNAUTHORIZED | Insufficient permissions |
+| 101 | ERR-INSUFFICIENT-PRIVILEGES | Missing required privileges |
+| 102 | ERR-INVALID-AMOUNT | Invalid amount parameter |
+| 103 | ERR-INSUFFICIENT-BALANCE | Insufficient token balance |
+| 104 | ERR-NOT-FOUND | Resource not found |
+| 105 | ERR-ALREADY-EXISTS | Resource already exists |
+| 106 | ERR-INVALID-RECIPIENT | Invalid recipient address |
+| 107 | ERR-PAUSED | Contract is paused |
+| 108 | ERR-INVALID-PERCENTAGE | Invalid percentage value |
+| 111 | ERR-EXPIRED | Patent or license expired |
+| 113 | ERR-INVALID-INPUT | Invalid input parameter |
+| 114 | ERR-INVALID-DURATION | Invalid duration parameter |
